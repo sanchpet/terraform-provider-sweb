@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -417,7 +416,7 @@ func (r *vpsResource) ImportState(ctx context.Context, req resource.ImportStateR
 	set("running", node.IsRunning == 1)
 	set("plan", int64(node.PlanID))
 	set("distributive", int64(node.OSDistrID))
-	set("datacenter", atoiOr(node.DatacenterID, 0))
+	set("datacenter", int64(node.DatacenterID))
 	set("alias", node.Name)
 }
 
@@ -451,29 +450,19 @@ func refreshInputs(m *vpsModel, node vps.VPS) {
 		// parse the leading GB so a configurator resource doesn't drift to 0.
 		m.Disk = types.Int64Value(parseDiskGB(node.Disk))
 	}
-	// PlanID is now FlexInt (int64); keep the current value if the API didn't
-	// report a plan (0), preserving atoiOr's old fallback semantics.
+	// Plan and datacenter ids keep the current value when the API reports none (0).
 	if !m.Plan.IsNull() && node.PlanID != 0 {
 		m.Plan = types.Int64Value(int64(node.PlanID))
 	}
 	if !m.Distributive.IsNull() {
 		m.Distributive = types.Int64Value(int64(node.OSDistrID))
 	}
-	if !m.Datacenter.IsNull() {
-		m.Datacenter = types.Int64Value(atoiOr(node.DatacenterID, m.Datacenter.ValueInt64()))
+	if !m.Datacenter.IsNull() && node.DatacenterID != 0 {
+		m.Datacenter = types.Int64Value(int64(node.DatacenterID))
 	}
 	if !m.Alias.IsNull() {
 		m.Alias = types.StringValue(node.Name)
 	}
-}
-
-// atoiOr parses s as an int64, returning fallback on failure (the API sometimes
-// reports numeric ids as strings).
-func atoiOr(s string, fallback int64) int64 {
-	if n, err := strconv.ParseInt(s, 10, 64); err == nil {
-		return n
-	}
-	return fallback
 }
 
 // resolvePlanID returns the plan id to provision or resize to: the explicit
