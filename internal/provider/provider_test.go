@@ -6,10 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"sync"
-	"testing"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
@@ -299,7 +297,7 @@ func (m *mockSweb) handle(w http.ResponseWriter, r *http.Request) {
 			Disk:         "15 ГБ", // index reports disk as a localized string, not diskGb
 			PlanID:       flex.Int(p.VPSPlanID),
 			OSDistrID:    flex.Int(p.DistributiveID),
-			DatacenterID: strconv.Itoa(p.Datacenter),
+			DatacenterID: flex.Int(p.Datacenter),
 		})
 		result = map[string]bool{"ok": true}
 	case "index":
@@ -643,14 +641,4 @@ func (m *mockSweb) handle(w http.ResponseWriter, r *http.Request) {
 		result = map[string]bool{"ok": true}
 	}
 	_ = json.NewEncoder(w).Encode(map[string]any{"result": result})
-}
-
-// TestAtoiOr is a cheap unit test (no TF_ACC) for the id-parsing helper.
-func TestAtoiOr(t *testing.T) {
-	if got := atoiOr("379", 0); got != 379 {
-		t.Fatalf("atoiOr(379) = %d, want 379", got)
-	}
-	if got := atoiOr("not-a-number", 7); got != 7 {
-		t.Fatalf("atoiOr(garbage) = %d, want fallback 7", got)
-	}
 }

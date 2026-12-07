@@ -5,11 +5,27 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+	"github.com/sanchpet/sweb-go-sdk/vps"
 )
+
+// TestRefreshInputsDatacenter is a cheap unit test (no TF_ACC): a reported
+// datacenter id refreshes state, an unreported one (0) keeps the current value.
+func TestRefreshInputsDatacenter(t *testing.T) {
+	m := vpsModel{Datacenter: types.Int64Value(1)}
+	refreshInputs(&m, vps.VPS{DatacenterID: 2})
+	if got := m.Datacenter.ValueInt64(); got != 2 {
+		t.Fatalf("datacenter = %d, want 2", got)
+	}
+	refreshInputs(&m, vps.VPS{})
+	if got := m.Datacenter.ValueInt64(); got != 2 {
+		t.Fatalf("datacenter = %d, want 2 kept when the API reports none", got)
+	}
+}
 
 // TestAccVPSResource exercises the full Terraform lifecycle against the mock
 // SpaceWeb backend: create via the configurator, an implicit clean-plan check,
