@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.2](https://github.com/sanchpet/terraform-provider-sweb/compare/v0.15.1...v0.15.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **vps:** decode datacenter_id as a number via sweb-go-sdk v0.19.0 ([#82](https://github.com/sanchpet/terraform-provider-sweb/issues/82)) ([a8f9b84](https://github.com/sanchpet/terraform-provider-sweb/commit/a8f9b8465c0819756cab42ce7a87241f82b1c58c))
+
 ## [0.15.1](https://github.com/sanchpet/terraform-provider-sweb/compare/v0.15.0...v0.15.1) (2026-11-12)
 
 
